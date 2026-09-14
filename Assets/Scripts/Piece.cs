@@ -6,86 +6,14 @@ public class Piece : MonoBehaviour
     public GameObject cellPrefab;
     private GameObject[] cellObjects = new GameObject[4];
     private Vector2Int[] cells = new Vector2Int[4];
-    private Vector2Int sapwnPosition = new Vector2Int(4, 18);
-    private List<int> bag = new List<int>();
+    private Vector2Int spawnPosition = new Vector2Int(4, 18);
     private int currentPieceIndex;
     private float fallTimer = 0f;
     private float moveTimer = 0f;
     private int moveDirection = 0;
 
-    //tetrimino
-    Vector2Int[,] tetrimino = new Vector2Int[,]
-    {
-        // O
-        {
-        new Vector2Int(0, 0), 
-        new Vector2Int(1, 0), 
-        new Vector2Int(0, 1), 
-        new Vector2Int(1, 1)
-        },
-
-        // I
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(-1, 0),
-            new Vector2Int(1, 0),
-            new Vector2Int(2, 0)
-        },
-
-        // T
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(-1, 0),
-            new Vector2Int(1, 0),
-            new Vector2Int(0, 1)
-        },
-
-        // S
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(1, 0),
-            new Vector2Int(-1, 1),
-            new Vector2Int(0, 1)
-        },
-
-        // z
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(-1, 0),
-            new Vector2Int(0, 1),
-            new Vector2Int(1, 1)
-        },
-
-        // J
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(-1, 0),
-            new Vector2Int(1, 0),
-            new Vector2Int(-1, 1)
-        },
-
-        // L
-        {
-            new Vector2Int(0, 0),
-            new Vector2Int(-1, 0),
-            new Vector2Int(1, 0),
-            new Vector2Int(1, 1)
-        }
-    };
-
-    private Color[] piceColor =
-    {
-        Color.yellow,                     // O
-        Color.cyan,                       // I
-        Color.purple,                     // T
-        Color.green,                      // S
-        Color.red,                        // Z
-        Color.blue,                       // J
-        Color.orange                      // L 
-    };
-
     void Start(){
-        SpawnPice();
+        SpawnPiece();
     }
 
     void Update()
@@ -109,14 +37,14 @@ public class Piece : MonoBehaviour
         }
     }
 
-    void SpawnPice()
+    void SpawnPiece()
     {   
         fallTimer = 0f;
-        currentPieceIndex = GetNextPieceIndex();
+        currentPieceIndex = PieceSpawner.Instance.GetNextPieceIndex();
 
         for(int i = 0; i < cells.Length; i++)
         {
-            cells[i] = tetrimino[currentPieceIndex, i] + sapwnPosition;
+            cells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
         }
 
         SpawnVisual();
@@ -127,7 +55,7 @@ public class Piece : MonoBehaviour
         for(int i = 0; i < cells.Length; i++)
         {
             GameObject obj = Instantiate(cellPrefab, transform);
-            obj.GetComponent<SpriteRenderer>().color = piceColor[currentPieceIndex];
+            obj.GetComponent<SpriteRenderer>().color = TetrominoData.colors[currentPieceIndex];
             cellObjects[i] = obj;
         }
 
@@ -159,11 +87,11 @@ public class Piece : MonoBehaviour
     }
 
     void FixedPiece(){
-        Board.Instance.FixedPiece(cells, piceColor[currentPieceIndex]);
+        Board.Instance.FixedPiece(cells, TetrominoData.colors[currentPieceIndex]);
         Board.Instance.ClearFullLines();
 
         DestroyPiece();
-        SpawnPice();
+        SpawnPiece();
     }
 
     void DestroyPiece(){
@@ -191,31 +119,6 @@ public class Piece : MonoBehaviour
             cells = newCells;
             UpdateVisual();
         }
-    }
-
-    void ReFillBag(){
-        for(int i = 0; i < tetrimino.GetLength(0); i++){
-            bag.Add(i);
-        }
-
-        for(int i = 0; i < bag.Count; i++)
-        {
-            int j = Random.Range(0, i + 1);
-            (bag[i], bag[j]) = (bag[j], bag[i]);
-        }
-    }
-
-    int GetNextPieceIndex()
-    {
-        if(bag.Count == 0)
-        {
-            ReFillBag();
-        }
-        
-        int index = bag[0];
-        bag.RemoveAt(0);
-
-        return index;
     }
 
     void HardDrop()
