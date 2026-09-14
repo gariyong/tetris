@@ -9,6 +9,9 @@ public class Piece : MonoBehaviour
     private Vector2Int sapwnPosition = new Vector2Int(4, 18);
     private List<int> bag = new List<int>();
     private int currentPieceIndex;
+    private float fallTimer = 0f;
+    private float moveTimer = 0f;
+    private int moveDirection = 0;
 
     //tetrimino
     Vector2Int[,] tetrimino = new Vector2Int[,]
@@ -87,22 +90,28 @@ public class Piece : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.LeftArrow))
+        HandleHorizontalInput();
+
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            Move(Vector2Int.left);
-        }else if (Input.GetKeyDown(KeyCode.RightArrow))
-        {
-            Move(Vector2Int.right);
-        }else if (Input.GetKeyDown(KeyCode.DownArrow))
-        {
-            Move(Vector2Int.down);
+            HardDrop();
         }else if (Input.GetKeyDown(KeyCode.Z)){
             Rotate();
+        }
+
+        float fallInterval = Input.GetKey(KeyCode.DownArrow) ? GameManager.Instance.softDropInterval : GameManager.Instance.fallSpeed;
+        
+        fallTimer += Time.deltaTime;
+        if(fallTimer >= fallInterval)
+        {
+            Move(Vector2Int.down);
+            fallTimer = 0f;
         }
     }
 
     void SpawnPice()
     {   
+        fallTimer = 0f;
         currentPieceIndex = GetNextPieceIndex();
 
         for(int i = 0; i < cells.Length; i++)
@@ -207,5 +216,64 @@ public class Piece : MonoBehaviour
         bag.RemoveAt(0);
 
         return index;
+    }
+
+    void HardDrop()
+    {
+        while (true)
+        {
+            Vector2Int[] newCells = new Vector2Int[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                newCells[i] = cells[i] + Vector2Int.down;
+            }
+
+            if (Board.Instance.IsValidPosition(newCells))
+            {
+                cells = newCells;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+            UpdateVisual();
+            FixedPiece();
+    } 
+
+    void HandleHorizontalInput()
+    {
+        int inputDirection = 0;
+        if (Input.GetKey(KeyCode.LeftArrow))
+        {
+            inputDirection = -1;
+        }
+        else if (Input.GetKey(KeyCode.RightArrow))
+        {
+            inputDirection = 1;
+        }
+
+        if(inputDirection == 0)
+        {
+            moveDirection = 0;
+            return;
+        }
+
+        if(inputDirection != moveDirection)
+        {
+            moveDirection = inputDirection;
+            Move(new Vector2Int(moveDirection, 0));
+            moveTimer = GameManager.Instance.DasDelay;
+
+            return;
+        }
+
+        moveTimer -= Time.deltaTime;
+        if(moveTimer <= 0f)
+        {
+            Move(new Vector2Int(moveDirection, 0));
+            moveTimer = GameManager.Instance.ArrInterval;
+        }
     }
 }
