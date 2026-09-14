@@ -36,7 +36,7 @@ public class NextPieceDisplay : MonoBehaviour
             }
 
             lastShown[slot] = pieceIndex;
-            Vector2Int slotBase = new Vector2Int(Board.width + 2, Board.height - 3 - slot * 3);
+            Vector2Int slotBase = new Vector2Int(Board.width + 2, Board.height - 3 - slot * 4);
 
             for(int i = 0; i < 4; i++)
             {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 public class Piece : MonoBehaviour
 {
+    public static Piece Instance;
     public GameObject cellPrefab;
     private GameObject[] cellObjects = new GameObject[4];
     private Vector2Int[] cells = new Vector2Int[4];
@@ -11,6 +12,19 @@ public class Piece : MonoBehaviour
     private float fallTimer = 0f;
     private float moveTimer = 0f;
     private int moveDirection = 0;
+    private bool canHold = true;
+    private int heldPieceIndex = -1;
+    public int HeldPieceIndex => heldPieceIndex;
+
+    void Awake(){
+        if(Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+    }
 
     void Start(){
         SpawnPiece();
@@ -25,6 +39,9 @@ public class Piece : MonoBehaviour
             HardDrop();
         }else if (Input.GetKeyDown(KeyCode.Z)){
             Rotate();
+        }else if (Input.GetKeyDown(KeyCode.C))
+        {
+            Hold();
         }
 
         float fallInterval = Input.GetKey(KeyCode.DownArrow) ? GameManager.Instance.softDropInterval : GameManager.Instance.fallSpeed;
@@ -91,6 +108,7 @@ public class Piece : MonoBehaviour
         Board.Instance.ClearFullLines();
 
         DestroyPiece();
+        canHold = true;
         SpawnPiece();
     }
 
@@ -178,5 +196,34 @@ public class Piece : MonoBehaviour
             Move(new Vector2Int(moveDirection, 0));
             moveTimer = GameManager.Instance.ArrInterval;
         }
+    }
+
+    void Hold()
+    {
+        if (!canHold)
+        {
+            return;
+        }
+
+        DestroyPiece();
+
+        if(heldPieceIndex == -1)
+        {
+            heldPieceIndex = currentPieceIndex;
+            currentPieceIndex = PieceSpawner.Instance.GetNextPieceIndex();
+        }
+        else
+        {
+            (heldPieceIndex, currentPieceIndex) = (currentPieceIndex, heldPieceIndex);
+        }
+
+        for(int i = 0; i < cells.Length; i++)
+        {
+            cells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
+        }
+
+        SpawnVisual();
+        fallTimer = 0f;
+        canHold = false;
     }
 }
