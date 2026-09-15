@@ -7,7 +7,7 @@ public class GameManager : MonoBehaviour
 
     [Header("낙하 속도")]
     public float fallSpeed = 1.0f;
-    public float softDropInterval = 0.05f;
+    public float softDropInterval = 0.06f;
 
     [Header("좌우 이동 속도")]
     public float DasDelay = 0.2f;
