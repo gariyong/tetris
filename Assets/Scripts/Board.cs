@@ -41,7 +41,6 @@ public class Board : MonoBehaviour
             {
                 GameObject cell = Instantiate(cellPrefab, new Vector3(x, y, 1), Quaternion.identity, transform);
                 SpriteRenderer sr = cell.GetComponent<SpriteRenderer>();
-                
                 sr.color = emptyColor;
                 cellRenderers[x,y] = sr;
             }

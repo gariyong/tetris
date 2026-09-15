@@ -67,5 +67,8 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "tetris.slnx"
+    "dotnet.defaultSolution": "tetris.slnx",
+    "files.watcherExclude": {
+        "**/target/**": true
+    }
 }

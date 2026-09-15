@@ -3,6 +3,7 @@ using UnityEngine;
 public class TetrominoData
 {
     public static int Count => Shapes.GetLength(0);
+    private const float lightenAmount = 0.4f;
 
     public static readonly Vector2Int[,] Shapes = new Vector2Int[,]
     {
@@ -65,12 +66,12 @@ public class TetrominoData
 
     public static readonly Color[] colors = new Color[]
     {
-        Color.yellow,                     // O
-        Color.cyan,                       // I
-        Color.purple,                     // T
-        Color.green,                      // S
-        Color.red,                        // Z
-        Color.blue,                       // J
-        Color.orange                      // L 
+        Color.Lerp(Color.yellow, Color.white, lightenAmount),                     // O
+        Color.Lerp(Color.cyan, Color.white, lightenAmount),                       // I
+        Color.Lerp(Color.purple, Color.white, lightenAmount),                     // T
+        Color.Lerp(Color.green, Color.white, lightenAmount),                      // S
+        Color.Lerp(Color.red, Color.white, lightenAmount),                        // Z
+        Color.Lerp(Color.blue, Color.white, lightenAmount),                       // J
+        Color.Lerp(Color.orange, Color.white, lightenAmount),                     // L
     };
 }

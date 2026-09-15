@@ -72,7 +72,8 @@ public class Piece : MonoBehaviour
         for(int i = 0; i < cells.Length; i++)
         {
             GameObject obj = Instantiate(cellPrefab, transform);
-            obj.GetComponent<SpriteRenderer>().color = TetrominoData.colors[currentPieceIndex];
+            SpriteRenderer sr = obj.GetComponent<SpriteRenderer>();
+            sr.color = TetrominoData.colors[currentPieceIndex];
             cellObjects[i] = obj;
         }
 
