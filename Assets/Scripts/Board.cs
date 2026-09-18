@@ -13,7 +13,7 @@ public class Board : MonoBehaviour
     
     [Header("tile")]
     public GameObject cellPrefab;
-    public Color emptyColor = new Color(0.15f, 0.15f, 0,15f);
+    public Color emptyColor = new Color(0.15f, 0.15f, 0.15f);
     public Color filledColor = Color.white;
     
     SpriteRenderer[,] cellRenderers = new SpriteRenderer[width, height];
@@ -114,15 +114,19 @@ public class Board : MonoBehaviour
         }
     }
 
-    public void ClearFullLines(){
+    public int ClearFullLines(){
+        int lineCount = 0;
+
         for(int y = 0; y < height; y++){
             if(IsLineFull(y)){
                 ClearLine(y);
                 ShiftRowDown(y);
                 y--;
+                lineCount++;
             }
         }
 
         ReDrawBoard();
+        return lineCount;
     }
 }

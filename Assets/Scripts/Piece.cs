@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System.Linq;
 
 public class Piece : MonoBehaviour
 {
@@ -32,6 +33,11 @@ public class Piece : MonoBehaviour
 
     void Update()
     {
+        if (GameManager.Instance.isGameOver)
+        {
+            return;
+        }
+
         HandleHorizontalInput();
 
         if (Input.GetKeyDown(KeyCode.Space))
@@ -58,12 +64,20 @@ public class Piece : MonoBehaviour
     {   
         fallTimer = 0f;
         currentPieceIndex = PieceSpawner.Instance.GetNextPieceIndex();
+        Vector2Int[] newCells = new Vector2Int[cells.Length];
 
         for(int i = 0; i < cells.Length; i++)
         {
-            cells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
+            newCells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
         }
 
+        if (!Board.Instance.IsValidPosition(newCells))
+        {
+            GameManager.Instance.GameOver();
+            return;
+        }
+
+        cells = newCells;
         SpawnVisual();
     }
     
@@ -106,7 +120,7 @@ public class Piece : MonoBehaviour
 
     void FixedPiece(){
         Board.Instance.FixedPiece(cells, TetrominoData.colors[currentPieceIndex]);
-        Board.Instance.ClearFullLines();
+        GameManager.Instance.AddScore(Board.Instance.ClearFullLines());
 
         DestroyPiece();
         canHold = true;

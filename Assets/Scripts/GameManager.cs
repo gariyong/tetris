@@ -1,3 +1,5 @@
+using System;
+using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -13,6 +15,16 @@ public class GameManager : MonoBehaviour
     public float DasDelay = 0.2f;
     public float ArrInterval = 0.05f;
     
+    public bool isGameOver = false;
+
+    [Header("점수, 레벨")]
+    public int score = 0;
+    public int level = 1;
+    public int clearedLineCount = 0;
+
+    private const int linePerLevel = 10;
+    int[] lineScore = {0, 100, 300, 500, 800};
+
     private void Awake()
     {
         if(Instance != null && Instance != this)
@@ -22,5 +34,32 @@ public class GameManager : MonoBehaviour
         }
 
         Instance = this;
+    }
+
+    public void GameOver()
+    {
+        isGameOver = true;
+        print("게임 오버");
+    }
+
+    public void AddScore(int lines)
+    {
+        if(lines == 0)
+        {
+            return;
+        }
+
+        int cleardLines = Mathf.Clamp(lines, 0, 4);
+        score += lineScore[cleardLines] * level;
+        clearedLineCount += cleardLines;
+
+        int newLevel = (clearedLineCount / linePerLevel) + level;
+        if(newLevel != level)
+        {
+            level = newLevel;
+            fallSpeed = Mathf.Max(0.1f, 1f - 0.04f * (level - 1));
+        }
+
+        print($"Score: {score}, Level: {level}");
     }
 }
