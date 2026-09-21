@@ -23,23 +23,14 @@ public class HoldDisplay : MonoBehaviour
             return;
         }
 
+        lastShown = heldIndex;
         if(heldIndex == -1)
         {
-            for(int i = 0; i < 4; i++)
-            {
-                cellObjects[i].SetActive(false);
-            }
-
+            PieceRenderer.Hide(cellObjects);
             return;
         }
 
         Vector2Int slotBase = new Vector2Int(-4, Board.height - 3);
-        for(int i = 0; i < 4; i++)
-        {
-            Vector2Int pos = TetrominoData.Shapes[heldIndex, i] + slotBase;
-            cellObjects[i].transform.localPosition = new Vector3(pos.x, pos.y, -0.1f);
-            cellObjects[i].GetComponent<SpriteRenderer>().color = TetrominoData.colors[heldIndex];
-            cellObjects[i].SetActive(true);
-        }
+        PieceRenderer.Draw(cellObjects, heldIndex, slotBase);
     }
 }

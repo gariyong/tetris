@@ -37,13 +37,7 @@ public class NextPieceDisplay : MonoBehaviour
 
             lastShown[slot] = pieceIndex;
             Vector2Int slotBase = new Vector2Int(Board.width + 2, Board.height - 3 - slot * 4);
-
-            for(int i = 0; i < 4; i++)
-            {
-                Vector2Int pos = TetrominoData.Shapes[pieceIndex, i] + slotBase;
-                previewObjects[slot][i].transform.localPosition = new Vector3(pos.x, pos.y, -0.1f);
-                previewObjects[slot][i].GetComponent<SpriteRenderer>().color = TetrominoData.colors[pieceIndex];
-            }
+            PieceRenderer.Draw(previewObjects[slot], pieceIndex, slotBase);
         }
     }
 }
