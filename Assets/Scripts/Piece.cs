@@ -1,12 +1,14 @@
 using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
+using Unity.VisualScripting;
 
 public class Piece : MonoBehaviour
 {
     public static Piece Instance;
     public GameObject cellPrefab;
     private GameObject[] cellObjects = new GameObject[4];
+    private GameObject[] ghostObjects = new GameObject[4];
     private Vector2Int[] cells = new Vector2Int[4];
     private Vector2Int spawnPosition = new Vector2Int(4, 18);
     private int currentPieceIndex;
@@ -64,20 +66,20 @@ public class Piece : MonoBehaviour
     {   
         fallTimer = 0f;
         currentPieceIndex = PieceSpawner.Instance.GetNextPieceIndex();
-        Vector2Int[] newCells = new Vector2Int[cells.Length];
+        Vector2Int[] testCells = new Vector2Int[cells.Length];
 
         for(int i = 0; i < cells.Length; i++)
         {
-            newCells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
+            testCells[i] = TetrominoData.Shapes[currentPieceIndex, i] + spawnPosition;
         }
 
-        if (!Board.Instance.IsValidPosition(newCells))
+        if (!Board.Instance.IsValidPosition(testCells))
         {
             GameManager.Instance.GameOver();
             return;
         }
 
-        cells = newCells;
+        cells = testCells;
         SpawnVisual();
     }
     
@@ -89,6 +91,13 @@ public class Piece : MonoBehaviour
             SpriteRenderer sr = obj.GetComponent<SpriteRenderer>();
             sr.color = TetrominoData.colors[currentPieceIndex];
             cellObjects[i] = obj;
+
+            GameObject ghost = Instantiate(cellPrefab, transform);
+            SpriteRenderer gsr = ghost.GetComponent<SpriteRenderer>();
+            Color ghostColor = TetrominoData.colors[currentPieceIndex];
+            ghostColor.a = 0.25f;
+            gsr.color = ghostColor;
+            ghostObjects[i] = ghost;
         }
 
         UpdateVisual();
@@ -98,20 +107,31 @@ public class Piece : MonoBehaviour
     {
         for(int i = 0; i < cells.Length; i++)
         {
-            cellObjects[i].transform.position = new UnityEngine.Vector3(cells[i].x, cells[i].y, -0.1f);
+            cellObjects[i].transform.position = new Vector3(cells[i].x, cells[i].y, -0.1f);
+        }
+
+        UpdateGhost();
+    }
+
+    void UpdateGhost()
+    {
+        Vector2Int[] ghostDrop = GetDroppedCells(cells);
+        for(int i = 0; i < ghostDrop.Length; i++)
+        {
+            ghostObjects[i].transform.position = new Vector3(ghostDrop[i].x, ghostDrop[i].y, -0.5f);
         }
     }
 
     void Move(Vector2Int direction)
     {
-        Vector2Int[] newCells = new Vector2Int[cells.Length];
+        Vector2Int[] testCells = new Vector2Int[cells.Length];
         for(int i = 0; i < cells.Length; i++)
         {
-            newCells[i] = cells[i] + direction;
+            testCells[i] = cells[i] + direction;
         }
 
-        if(Board.Instance.IsValidPosition(newCells)){
-            cells = newCells;
+        if(Board.Instance.IsValidPosition(testCells)){
+            cells = testCells;
             UpdateVisual();
         }else if(direction == Vector2Int.down){
             FixedPiece();
@@ -130,6 +150,7 @@ public class Piece : MonoBehaviour
     void DestroyPiece(){
         for(int i = 0; i < cellObjects.Length; i++){
             Destroy(cellObjects[i]);
+            Destroy(ghostObjects[i]);
         }
     }
 
@@ -139,34 +160,43 @@ public class Piece : MonoBehaviour
         }
 
         Vector2Int pivot = cells[0];
-        Vector2Int[] newCells = new Vector2Int[cells.Length];
+        Vector2Int[] testCells = new Vector2Int[cells.Length];
 
         for(int i = 0; i < cells.Length; i++){
             Vector2Int relative = cells[i] - pivot;
             Vector2Int rorated = new Vector2Int(-relative.y, relative.x);
 
-            newCells[i] = pivot + rorated;
+            testCells[i] = pivot + rorated;
         }
 
-        if(Board.Instance.IsValidPosition(newCells)){
-            cells = newCells;
+        if(Board.Instance.IsValidPosition(testCells)){
+            cells = testCells;
             UpdateVisual();
         }
     }
 
     void HardDrop()
     {
-        while (true)
+            cells = GetDroppedCells(cells);
+            UpdateVisual();
+            FixedPiece();
+    }
+
+    Vector2Int[] GetDroppedCells(Vector2Int[] cells)
+    {
+        Vector2Int[] result = (Vector2Int[])cells.Clone();
+        
+         while (true)
         {
-            Vector2Int[] newCells = new Vector2Int[cells.Length];
-            for (int i = 0; i < cells.Length; i++)
+            Vector2Int[] testCells = new Vector2Int[cells.Length];
+            for (int i = 0; i < result.Length; i++)
             {
-                newCells[i] = cells[i] + Vector2Int.down;
+                testCells[i] = result[i] + Vector2Int.down;
             }
 
-            if (Board.Instance.IsValidPosition(newCells))
+            if (Board.Instance.IsValidPosition(testCells))
             {
-                cells = newCells;
+                result = testCells;
             }
             else
             {
@@ -174,9 +204,8 @@ public class Piece : MonoBehaviour
             }
         }
 
-            UpdateVisual();
-            FixedPiece();
-    } 
+        return result;
+    }
 
     void HandleHorizontalInput()
     {

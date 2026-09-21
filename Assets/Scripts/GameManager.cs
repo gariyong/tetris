@@ -1,7 +1,5 @@
-using System;
-using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.Scripting;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -36,6 +34,14 @@ public class GameManager : MonoBehaviour
         Instance = this;
     }
 
+    void Update()
+    {
+        if(isGameOver && Input.GetKeyDown(KeyCode.R))
+        {
+            ReStart();
+        }
+    }
+
     public void GameOver()
     {
         isGameOver = true;
@@ -61,5 +67,10 @@ public class GameManager : MonoBehaviour
         }
 
         print($"Score: {score}, Level: {level}");
+    }
+
+    public void ReStart()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
