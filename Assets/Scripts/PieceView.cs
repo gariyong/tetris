@@ -1,4 +1,3 @@
-using UnityEditor.Tilemaps;
 using UnityEngine;
 
 public class PieceView
@@ -36,7 +35,7 @@ public class PieceView
         for(int i = 0; i < cells.Length; i++)
         {
             cellObjects[i].transform.position = new Vector3(cells[i].x, cells[i].y, -0.1f);
-            ghostObjects[i].transform.position = new Vector3(ghostCells[i].x, ghostCells[i].y, -0.1f);
+            ghostObjects[i].transform.position = new Vector3(ghostCells[i].x, ghostCells[i].y, -0.5f);
         }
     }
 

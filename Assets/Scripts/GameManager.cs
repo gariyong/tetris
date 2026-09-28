@@ -5,6 +5,10 @@ public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
 
+    [Header("락 딜레이")]
+    public float lockDelay = 0.5f;
+    public int maxLockResets = 15;
+
     [Header("낙하 속도")]
     public float fallSpeed = 1.0f;
     public float softDropInterval = 0.06f;
@@ -12,7 +16,8 @@ public class GameManager : MonoBehaviour
     [Header("좌우 이동 속도")]
     public float DasDelay = 0.2f;
     public float ArrInterval = 0.05f;
-    
+
+    [SerializeField] ScoreBridge scoreBridge;    
     public bool isGameOver = false;
 
     [Header("점수, 레벨")]
@@ -44,8 +49,11 @@ public class GameManager : MonoBehaviour
 
     public void GameOver()
     {
+        if (isGameOver) return;
+
         isGameOver = true;
         print("게임 오버");
+        scoreBridge.ReportGameOver(score, clearedLineCount, level);
     }
 
     public void AddScore(int lines)

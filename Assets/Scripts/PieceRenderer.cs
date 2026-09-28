@@ -6,7 +6,7 @@ public class PieceRenderer : MonoBehaviour
     {
         for(int i = 0; i < 4; i++)
         {
-            Vector2Int pos = TetrominoData.Shapes[pieceIndex, i] + slotBase;
+            Vector2Int pos = TetrominoData.Shapes[pieceIndex, 0, i] + slotBase;
             cells[i].transform.localPosition = new Vector3(pos.x, pos.y, -0.1f);
             cells[i].GetComponent<SpriteRenderer>().color = TetrominoData.colors[pieceIndex];
             cells[i].SetActive(true);
