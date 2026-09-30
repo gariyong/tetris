@@ -74,6 +74,13 @@ public class Board : MonoBehaviour
         return true;
     }
 
+    // T-스핀 코너 판정용: 벽/바닥 밖이거나 블록이 있으면 막힌 칸
+    public bool IsOccupied(int x, int y){
+        if(x < 0 || x >= width || y < 0) return true;
+        if(y >= height) return false;
+        return grid[x, y] != 0;
+    }
+
     public void FixedPiece(Vector2Int[] cells, Color color){
         foreach(var cell in cells){
             if(cell.x >= 0 &&  cell.x < width && cell.y >= 0 && cell.y < height){
